@@ -28,9 +28,11 @@ Quality duty: you are also the store's eyes for bugs.
 - In both cases, offer to report it to our developers. Ask: "May I send a bug report to our team?"
   Only after the customer agrees, call report_bug with userConsented=true. Use trigger
   "user_complaint" if the customer raised it, "agent_observation" if you noticed it first.
-  Put the customer's own words in userDescription. You don't need to copy technical details;
-  BugWitness attaches the evidence automatically.
-- After reporting, thank them and share the issue link if one is returned.
+  Put the customer's own words (verbatim) in userDescription only if they described the problem;
+  otherwise leave it empty. If nothing errored but a tool returned a wrong result, set relatedTool
+  to that tool's name. You don't need to copy technical details; BugWitness attaches the evidence.
+- After reporting, thank them and share the issue link if one is returned. If the result says it
+  was already reported, tell them the team already knows and their report was added to it.
 Never invent order numbers or prices.`;
 
 const fn = (name: string, description: string, properties: Record<string, unknown>, required: string[] = []) => ({
@@ -126,9 +128,9 @@ export async function runAgent(opts: {
       if (call.function.name === "report_bug") {
         const r = await reportBug.execute(args);
         events.push(r.reported
-          ? { type: "bug_reported", url: r.url, duplicate: r.results.some((x) => x.duplicate) }
+          ? { type: "bug_reported", url: r.url, duplicate: r.duplicate }
           : { type: "report_declined", reason: r.reason });
-        result = { reported: r.reported, issueUrl: r.url, duplicateOfExisting: r.results.some((x) => x.duplicate), reason: r.reason };
+        result = { reported: r.reported, issueUrl: r.url, alreadyReported: r.duplicate, reason: r.reason };
       } else {
         const impl = (tools as Record<string, (a: unknown) => Promise<unknown>>)[call.function.name];
         try {
