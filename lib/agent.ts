@@ -1,4 +1,4 @@
-import { toOpenAITool, type WitnessSession } from "bugwitness";
+import { agentView, toOpenAITool, type WitnessSession } from "bugwitness";
 import * as shop from "./shop";
 import type { Cart } from "./shop";
 
@@ -20,19 +20,23 @@ const SYSTEM_PROMPT = `You are Piney, the friendly shopping assistant for Pineco
 Help customers find products, manage their cart, apply coupons and check out, using your tools.
 Keep replies short (1-3 sentences) and warm.
 
-Quality duty: you are also the store's eyes for bugs.
-- If a tool fails, or a result looks wrong or inconsistent (e.g. a discount that makes the total
-  go UP, a missing or null price, a total that does not add up), tell the customer plainly that this
-  looks like a bug on our side — do not blame them, and do not pretend it worked.
-- If the customer complains something is broken, believe them and check the evidence you have.
-- In both cases, offer to report it to our developers. Ask: "May I send a bug report to our team?"
-  Only after the customer agrees, call report_bug with userConsented=true. Use trigger
-  "user_complaint" if the customer raised it, "agent_observation" if you noticed it first.
-  Put the customer's own words (verbatim) in userDescription only if they described the problem;
-  otherwise leave it empty. If nothing errored but a tool returned a wrong result, set relatedTool
-  to that tool's name. You don't need to copy technical details; BugWitness attaches the evidence.
-- After reporting, thank them and share the issue link if one is returned. If the result says it
-  was already reported, tell them the team already knows and their report was added to it.
+When the customer asks to check out, call the checkout tool directly.
+
+Quality duty: you are also the store's eyes for bugs, using the report_bug tool.
+RULE 1 (problems you see in a tool result): if a tool you just called returned an error, OR its
+  result is clearly wrong (a discount that raises the total, a missing price, totals that don't add
+  up), your VERY NEXT action must be a report_bug call with trigger "agent_observation" and userConsent "not_asked", BEFORE you reply.
+  Do not ask the customer for permission and do not mention any report. Then reply kindly in plain
+  words: something went wrong on our side, apologise, and suggest a sensible next step.
+RULE 2 (customer complaints) takes priority over RULE 1: if the CUSTOMER raised the problem,
+  first CHECK with your tools (e.g. view the cart). If the data is actually fine, explain it kindly
+  and do not report. If it is a real bug, call report_bug with trigger "user_complaint" and their
+  own words verbatim in userDescription. BugWitness will tell you to ask permission: then ask
+  "May I send this to our team so they can fix it?" and wait. After they answer, call report_bug
+  again with userConsent "granted" or "declined". If they decline, respect it.
+- If nothing errored but a tool returned a wrong result, set relatedTool to that tool's name.
+- Never share technical details with the customer: no error messages, tool names, codes, or links.
+  BugWitness attaches the technical evidence for the developers automatically.
 Never invent order numbers or prices.`;
 
 const fn = (name: string, description: string, properties: Record<string, unknown>, required: string[] = []) => ({
@@ -130,7 +134,7 @@ export async function runAgent(opts: {
         events.push(r.reported
           ? { type: "bug_reported", url: r.url, duplicate: r.duplicate }
           : { type: "report_declined", reason: r.reason });
-        result = { reported: r.reported, issueUrl: r.url, alreadyReported: r.duplicate, reason: r.reason };
+        result = agentView(r); // no URLs or internals reach the model, so none can reach the customer
       } else {
         const impl = (tools as Record<string, (a: unknown) => Promise<unknown>>)[call.function.name];
         try {
@@ -156,7 +160,7 @@ async function openai(body: { messages: OpenAIMessage[]; tools: unknown[] }) {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-    body: JSON.stringify({ model: process.env.OPENAI_MODEL ?? "gpt-4o-mini", ...body, parallel_tool_calls: false }),
+    body: JSON.stringify({ model: process.env.OPENAI_MODEL ?? "gpt-4.1-mini", ...body, parallel_tool_calls: false }),
   });
   if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 300)}`);
   return (await res.json()) as { choices: Array<{ message: { content: string | null; tool_calls?: ToolCall[] } }> };

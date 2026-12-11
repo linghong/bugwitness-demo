@@ -20,7 +20,7 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "typescript": "^5.9.0",
-    "playwright": "^1.54.2"
+    "playwright": "1.54.2"
   },
   "description": "Demo shop whose AI assistant files real GitHub issues with the BugWitness SDK"
 }

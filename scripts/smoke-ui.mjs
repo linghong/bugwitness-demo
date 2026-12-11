@@ -29,7 +29,7 @@ await page.getByTestId("notice").waitFor();
 const notice = await page.getByTestId("notice").textContent();
 check(/went wrong/i.test(notice ?? ""), `BUG 1 reproduces: checkout shows "${notice}"`);
 
-await page.getByText(/BugWitness evidence captured/).click();
+await page.getByText(/Developer view/).click();
 const evidence = await page.locator(".evidence li").allTextContents();
 check(evidence.some((e) => /✗ app:checkout — Cannot read properties of undefined/.test(e)), `evidence has the real error: ${evidence.at(-1)}`);
 if (shots) await page.screenshot({ path: `${shots}/shop.png` });

@@ -1,26 +1,29 @@
 # BugWitness demo: Pinecone Supply Co.
 
-A small outdoor-gear shop with an AI shopping assistant and **three bugs planted on purpose**. When you hit one, the assistant asks if it may report it. If you agree, it files a real GitHub issue **in this repo** using the [BugWitness SDK](https://github.com/linghong/bugwitness).
+A small outdoor-gear shop with an AI shopping assistant and **three bugs planted on purpose**. When the assistant notices a bug, it quietly files a real GitHub issue **in this repo** using the [BugWitness SDK](https://github.com/linghong/bugwitness). When *you* complain about one, it asks your permission first.
 
 - **Try it:** _<Vercel URL>_
 - **Issues the assistant has filed:** [Issues → label `demo-report`](https://github.com/linghong/bugwitness-demo/issues?q=label%3Ademo-report)
 
-> This is a demo, so the filed issues are public. In a real app you would send them to a private repo (see below).
+> This is a demo, so the filed issues are public. Personal data is redacted, but in a real app you would send them to a private repo (see below).
 
 ## The planted bugs
 
-| Bug | Kind | Try this |
-|---|---|---|
-| Checkout with gift wrap crashes (`TypeError`) | crash | Add items, tick "Gift wrap", then ask the assistant to check out. It sees the tool error and offers to report it. |
-| Coupon `WINTER10` makes the total go **up** | silent logic bug | Apply the coupon and tell the assistant "the discount made it more expensive". |
-| Trail Socks (3-pack) have no price | data bug | Ask the assistant about socks. It notices the missing price. |
+| Bug | Kind | Try this | What happens |
+|---|---|---|---|
+| Checkout with gift wrap crashes (`TypeError`) | crash | Add items, tick "Gift wrap", ask Piney to check out | Piney apologises in plain words and **files the issue quietly** |
+| Coupon `WINTER10` makes the total go **up** | silent logic bug | Ask Piney to apply `WINTER10` | Piney notices the total is wrong and **files quietly** |
+| Coupon or socks problem you complain about | user complaint | "I applied WINTER10 and my total went up, that's broken!" | Piney checks, then **asks permission**. Say yes and it files the issue; say no and nothing is sent. |
+| Trail Socks (3-pack) have no price | data bug | Ask Piney about socks, then complain | Same as above |
 
-Each issue contains an LLM-written summary, steps to reproduce, expected vs. actual behavior, the redacted tool-call trace, and the user's own words.
+Customers never see error messages, tool names or issue links. Piney only learns that the team was notified. To see what BugWitness captured and filed, open **🛠 Developer view (demo only)** under the chat. That panel is part of the demo, not the SDK.
+
+Each issue contains an LLM-written summary, steps to reproduce, expected vs. actual behavior, the redacted tool-call trace, and the chat and the user's own words only if the user agreed. Quiet reports contain technical evidence only.
 
 ## How the app uses BugWitness
 
 - `lib/witness.ts` creates one BugWitness instance with a GitHub sink, an optional Slack sink, and the OpenAI report writer.
-- `lib/agent.ts` wraps the shop tools with `session.wrapTools()` and gives the agent the `report_bug` tool.
+- `lib/agent.ts` wraps the shop tools with `session.wrapTools()`, gives the agent the `report_bug` tool, and passes only `agentView(result)` back to the model.
 - `app/api/*/route.ts` carries the signed session trace between requests with `session.exportState()`.
 
 ## Run it yourself

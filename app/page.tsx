@@ -13,10 +13,8 @@ type Summary = {
   total: number;
 };
 
-type ChatItem =
-  | { kind: "msg"; role: "user" | "assistant"; content: string }
-  | { kind: "tool"; tool: string; ok: boolean }
-  | { kind: "bug"; url?: string; duplicate?: boolean };
+type ChatItem = { kind: "msg"; role: "user" | "assistant"; content: string };
+type FiledReport = { url?: string; duplicate?: boolean };
 
 type TraceEvent = { type: string; tool?: string; ok?: boolean; role?: string; content?: string; caller?: string; message?: string; error?: { message: string } };
 
@@ -46,6 +44,7 @@ export default function Home() {
   const [chat, setChat] = useState<ChatItem[]>([
     { kind: "msg", role: "assistant", content: "Hi! I'm Piney 🌲 I can help you find gear, apply coupons and check out. What are you shopping for?" },
   ]);
+  const [filed, setFiled] = useState<FiledReport[]>([]);
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
   const msgsRef = useRef<HTMLDivElement>(null);
@@ -102,12 +101,12 @@ export default function Home() {
         setChat((c) => [...c, { kind: "msg", role: "assistant", content: data.error ?? "Sorry, something went wrong." }]);
         return;
       }
-      const extra: ChatItem[] = [];
-      for (const e of data.events ?? []) {
-        if (e.type === "tool") extra.push({ kind: "tool", tool: e.tool, ok: e.ok });
-        if (e.type === "bug_reported") extra.push({ kind: "bug", url: e.url, duplicate: e.duplicate });
-      }
-      setChat((c) => [...c, ...extra, { kind: "msg", role: "assistant", content: data.reply }]);
+      // Reports are shown only in the developer panel; the customer never sees them.
+      const newReports: FiledReport[] = (data.events ?? [])
+        .filter((e: { type: string }) => e.type === "bug_reported")
+        .map((e: FiledReport) => ({ url: e.url, duplicate: e.duplicate }));
+      if (newReports.length) setFiled((f) => [...f, ...newReports]);
+      setChat((c) => [...c, { kind: "msg", role: "assistant", content: data.reply }]);
       setCart(data.cart);
       setSummary(data.summary?.lines?.length ? data.summary : null);
     } finally {
@@ -193,22 +192,20 @@ export default function Home() {
           </div>
         </div>
         <div className="msgs" ref={msgsRef} data-testid="messages">
-          {chat.map((c, i) =>
-            c.kind === "msg" ? (
-              <div key={i} className={`msg ${c.role}`}>{c.content}</div>
-            ) : c.kind === "tool" ? (
-              <div key={i} className={`toolchip ${c.ok ? "" : "fail"}`}>{c.ok ? "🔧" : "❌"} {c.tool}</div>
-            ) : (
-              <div key={i} className="bugcard" data-testid="bugcard">
-                🐞 BugWitness {c.duplicate ? "added this to an existing" : "filed a new"} bug report
-                {c.url ? <> — <a href={c.url} target="_blank" rel="noreferrer">{c.url.replace(/^https:\/\/github.com\//, "")}</a></> : " (local console)"}
-              </div>
-            ),
-          )}
+          {chat.map((c, i) => (
+            <div key={i} className={`msg ${c.role}`}>{c.content}</div>
+          ))}
           {thinking && <div className="msg assistant typing">Piney is thinking…</div>}
         </div>
+        {/* DEMO ONLY: shows developers/judges what BugWitness captured and filed. Not part of the SDK. */}
         <details className="evidence">
-          <summary>🔍 BugWitness evidence captured: {trace.length} events</summary>
+          <summary>🛠 Developer view (demo only) · {trace.length} events · {filed.length} reports</summary>
+          {filed.map((r, i) => (
+            <div key={i} className="bugcard" data-testid="bugcard">
+              🐞 {r.duplicate ? "Added to an existing" : "Filed a new"} bug report
+              {r.url ? <> — <a href={r.url} target="_blank" rel="noreferrer">{r.url.replace(/^https:\/\/github.com\//, "")}</a></> : " (server console)"}
+            </div>
+          ))}
           <ol>
             {trace.map((e, i) => (
               <li key={i} className={e.type === "tool_call" && !e.ok ? "fail" : e.type === "error" ? "fail" : ""}>

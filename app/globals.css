@@ -64,10 +64,8 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 .msg.user { align-self: flex-end; background: var(--brand); color: var(--brand-ink); border-bottom-right-radius: 4px; }
 .msg.assistant { align-self: flex-start; background: var(--accent); border-bottom-left-radius: 4px; }
 .msg.typing { color: var(--muted); font-style: italic; }
-.bugcard { align-self: stretch; border: 1px solid var(--bug); background: var(--bug-bg); color: var(--bug); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.bugcard { margin: 0 16px 8px; border: 1px solid var(--bug); background: var(--bug-bg); color: var(--bug); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
 .bugcard a { color: var(--bug); font-weight: 700; }
-.toolchip { align-self: flex-start; font-size: 11px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
-.toolchip.fail { color: var(--danger); }
 .composer { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
 .composer input { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 
