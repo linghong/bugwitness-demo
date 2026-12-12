@@ -22,7 +22,7 @@ Each issue contains an LLM-written summary, steps to reproduce, expected vs. act
 
 ## How the app uses BugWitness
 
-- `lib/witness.ts` creates one BugWitness instance with a GitHub sink, an optional Slack sink, and the OpenAI report writer.
+- `lib/witness.ts` creates one BugWitness instance with a GitHub sink, optional Sentry and Slack sinks, and the OpenAI report writer.
 - `lib/agent.ts` wraps the shop tools with `session.wrapTools()`, gives the agent the `report_bug` tool, and passes only `agentView(result)` back to the model.
 - `app/api/*/route.ts` carries the signed session trace between requests with `session.exportState()`.
 
@@ -42,6 +42,7 @@ npm run smoke                    # optional UI smoke test (npx playwright instal
 | `GITHUB_TOKEN` | Fine-grained token (see below) |
 | `BUGWITNESS_SECRET` | Signs session evidence: `openssl rand -hex 32` |
 | `NEXT_PUBLIC_REPORTS_URL` | "View reports" link in the header (optional) |
+| `SENTRY_DSN` | Also send reports to Sentry (optional; Project Settings → Client Keys) |
 | `SLACK_WEBHOOK_URL` | Also post reports to Slack (optional) |
 
 Without `GITHUB_TOKEN`, reports are printed to the server console instead.

@@ -1,4 +1,4 @@
-import { consoleSink, createBugWitness, githubSink, openAIWriter, webhookSink, type Sink } from "bugwitness";
+import { consoleSink, createBugWitness, githubSink, openAIWriter, sentrySink, webhookSink, type Sink } from "bugwitness";
 
 /**
  * One BugWitness instance per server. Secrets come from environment variables
@@ -6,11 +6,13 @@ import { consoleSink, createBugWitness, githubSink, openAIWriter, webhookSink, t
  */
 function buildSinks(): Sink[] {
   const sinks: Sink[] = [];
-  const { GITHUB_TOKEN, GITHUB_REPO, SLACK_WEBHOOK_URL } = process.env;
+  const { GITHUB_TOKEN, GITHUB_REPO, SENTRY_DSN, SLACK_WEBHOOK_URL } = process.env;
   if (GITHUB_TOKEN && GITHUB_REPO) {
     const [owner, repo] = GITHUB_REPO.split("/");
     sinks.push(githubSink({ token: GITHUB_TOKEN, owner: owner!, repo: repo!, labels: ["demo-report"] }));
   }
+  // After GitHub, so the Sentry event can link to the GitHub issue.
+  if (SENTRY_DSN) sinks.push(sentrySink({ dsn: SENTRY_DSN }));
   if (SLACK_WEBHOOK_URL) sinks.push(webhookSink({ url: SLACK_WEBHOOK_URL, format: "slack" }));
   if (!sinks.length || process.env.NODE_ENV !== "production") sinks.push(consoleSink());
   return sinks;
