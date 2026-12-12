@@ -46,6 +46,13 @@ RULE 2 (COMPLAINT): first CHECK with your tools. If the data is actually fine, e
   BugWitness attaches the technical evidence for the developers automatically.
 Never invent order numbers or prices.`;
 
+const SELF_CHECK = `Self-check before that reply is sent (the customer has not seen it yet).
+Look at the tool results from this turn. Did any return an error, or a clearly wrong result (a discount
+that raised the total, a missing price, totals that don't add up)?
+- YES: apply STEP 0 now. If the customer did not complain, call report_bug (RULE 1) before replying.
+  If they did complain, follow RULE 2. Then write your reply.
+- NO: send your reply again, unchanged.`;
+
 const fn = (name: string, description: string, properties: Record<string, unknown>, required: string[] = []) => ({
   type: "function" as const,
   function: { name, description, parameters: { type: "object", properties, required, additionalProperties: false } },
@@ -117,12 +124,24 @@ export async function runAgent(opts: {
     ...opts.messages.slice(-20).map((m) => ({ role: m.role, content: m.content }) as OpenAIMessage),
   ];
 
-  for (let step = 0; step < 8; step++) {
+  // Self-check: models sometimes notice a wrong result but forget to report it. If the agent used
+  // tools this turn and is about to reply without calling report_bug, ask it once to re-check.
+  // The agent still decides; this only gives it a second look.
+  let usedTools = false;
+  let calledReport = false;
+  let selfChecked = false;
+
+  for (let step = 0; step < 9; step++) {
     const completion = await openai({ messages, tools: [...TOOLS, toOpenAITool(reportBug.definition)] });
     const msg = completion.choices[0]!.message;
     messages.push({ role: "assistant", content: msg.content ?? null, tool_calls: msg.tool_calls });
 
     if (!msg.tool_calls?.length) {
+      if (usedTools && !calledReport && !selfChecked) {
+        selfChecked = true;
+        messages.push({ role: "system", content: SELF_CHECK });
+        continue;
+      }
       const reply = msg.content ?? "";
       session.recordMessage("assistant", reply);
       return { reply, cart, summary: shop.cartSummary(cart), events };
@@ -137,12 +156,14 @@ export async function runAgent(opts: {
       }
       let result: unknown;
       if (call.function.name === "report_bug") {
+        calledReport = true;
         const r = await reportBug.execute(args);
         events.push(r.reported
           ? { type: "bug_reported", url: r.url, duplicate: r.duplicate }
           : { type: "report_declined", reason: r.reason });
         result = agentView(r); // no URLs or internals reach the model, so none can reach the customer
       } else {
+        usedTools = true;
         const impl = (tools as Record<string, (a: unknown) => Promise<unknown>>)[call.function.name];
         // App state the tool will act on, so reports can name the real trigger (e.g. gift wrap on).
         session.log("info", `cart before ${call.function.name}`, cart);
