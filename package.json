@@ -12,7 +12,7 @@
     "smoke": "node scripts/smoke-ui.mjs"
   },
   "dependencies": {
-    "bugwitness": "github:linghong/bugwitness#984dcca86a2309bbcc362f493d77d8cb90d20638",
+    "bugwitness": "github:linghong/bugwitness#28d4c7dea981ba0bf02c57b7ba548c2c5b811fcf",
     "next": "15.5.29",
     "react": "19.1.1",
     "react-dom": "19.1.1"
