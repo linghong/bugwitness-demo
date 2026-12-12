@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { consoleSink, createBugWitness, githubSink, openAIWriter, sandcoveryVerifier, sentrySink, webhookSink, type Sink } from "bugwitness";
+import { consoleSink, createBugWitness, githubSink, llmWriter, sandcoveryVerifier, sentrySink, webhookSink, type Sink } from "bugwitness";
 import { buildRepro } from "./repro";
 
 /**
@@ -24,7 +24,7 @@ export const witness = createBugWitness({
   app: { name: "Pinecone Supply Co. (BugWitness demo)", version: "1.4.2", environment: process.env.VERCEL_ENV ?? "local" },
   sinks: buildSinks(),
   writer: process.env.OPENAI_API_KEY
-    ? openAIWriter({ apiKey: process.env.OPENAI_API_KEY, model: process.env.OPENAI_REPORT_MODEL ?? process.env.OPENAI_MODEL })
+    ? llmWriter({ apiKey: process.env.OPENAI_API_KEY, model: process.env.OPENAI_REPORT_MODEL ?? process.env.OPENAI_MODEL })
     : undefined,
   secret: process.env.BUGWITNESS_SECRET ?? "dev-only-secret-change-me",
   maxReportsPerSession: 5,
