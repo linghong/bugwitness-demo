@@ -16,7 +16,7 @@ check(true, "cart total is $438.00 after adding tent + boots");
 
 // BUG 2: coupon makes total go UP
 await page.getByPlaceholder("Coupon code").fill("WINTER10");
-await page.getByRole("button", { name: "Apply" }).click();
+await page.getByRole("button", { name: "Apply", exact: true }).click();
 await page.waitForTimeout(500);
 const total = await page.getByTestId("total").textContent();
 check(total === "$481.80", `BUG 2 reproduces: WINTER10 total is ${total} (should be $394.20)`);
@@ -29,7 +29,11 @@ await page.getByTestId("notice").waitFor();
 const notice = await page.getByTestId("notice").textContent();
 check(/went wrong/i.test(notice ?? ""), `BUG 1 reproduces: checkout shows "${notice}"`);
 
-await page.getByText(/Developer view/).click();
+if (shots) await page.screenshot({ path: `${shots}/checkout-error.png` });
+await page.getByRole("button", { name: "Close" }).click();
+
+await page.getByRole("button", { name: /Developer view/ }).click();
+await page.locator(".evidence li").first().waitFor();
 const evidence = await page.locator(".evidence li").allTextContents();
 check(evidence.some((e) => /✗ app:checkout — Cannot read properties of undefined/.test(e)), `evidence has the real error: ${evidence.at(-1)}`);
 if (shots) await page.screenshot({ path: `${shots}/shop.png` });

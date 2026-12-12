@@ -16,7 +16,7 @@ A small outdoor-gear shop with an AI shopping assistant and **three bugs planted
 | Coupon or socks problem you complain about | user complaint | "I applied WINTER10 and my total went up, that's broken!" | Piney checks, then **asks permission**. Say yes and it files the issue; say no and nothing is sent. |
 | Trail Socks (3-pack) have no price | data bug | Ask Piney about socks, then complain | Same as above |
 
-Customers never see error messages, tool names or issue links. Piney only learns that the team was notified. To see what BugWitness captured and filed, open **🛠 Developer view (demo only)** under the chat. That panel is part of the demo, not the SDK.
+Customers never see error messages, tool names or issue links. Piney only learns that the team was notified. To see what BugWitness captured and filed, turn on the **Developer view** switch at the top of the chat. That panel is part of the demo, not the SDK.
 
 Each issue contains an LLM-written summary, steps to reproduce, expected vs. actual behavior, the redacted tool-call trace, and the chat and the user's own words only if the user agreed. Quiet reports contain technical evidence only.
 
@@ -73,3 +73,5 @@ Each session can file at most 5 reports. Consent is required before every report
 ## License
 
 MIT
+
+Product photos are from [Unsplash](https://unsplash.com) (Unsplash License).
