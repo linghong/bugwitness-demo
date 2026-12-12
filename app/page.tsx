@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CATALOG, type Cart } from "@/lib/shop";
-import { CATEGORIES, PRODUCT_UI, SUGGESTIONS } from "@/lib/storefront";
+import { CATEGORIES, PAGE_SIZE, PRODUCT_UI, SUGGESTIONS } from "@/lib/storefront";
 
 type Summary = {
   lines: { productId: string; name: string; unitPrice: number | null; quantity: number; lineTotal: number }[];
@@ -82,6 +82,8 @@ export default function Home() {
   const [coupon, setCoupon] = useState("");
   const [busy, setBusy] = useState(false);
   const [category, setCategory] = useState<string>("all");
+  const [page, setPage] = useState(1);
+  const gridRef = useRef<HTMLElement>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(true);
   const [devView, setDevView] = useState(false);
@@ -101,6 +103,17 @@ export default function Home() {
   const trace = useMemo(() => decodeTrace(witnessState), [witnessState]);
   const itemCount = cart.items.reduce((n, i) => n + i.quantity, 0);
   const products = CATALOG.filter((p) => category === "all" || p.category === category);
+  const pageCount = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
+  const pageProducts = products.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  function chooseCategory(id: string) {
+    setCategory(id);
+    setPage(1);
+  }
+  function goToPage(n: number) {
+    setPage(n);
+    gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   async function shopAction(action: string, args: Record<string, unknown> = {}) {
     setBusy(true);
@@ -188,7 +201,7 @@ export default function Home() {
             </a>
             <nav className="nav">
               {CATEGORIES.map((c) => (
-                <button key={c.id} className={category === c.id ? "active" : ""} onClick={() => setCategory(c.id)}>
+                <button key={c.id} className={category === c.id ? "active" : ""} onClick={() => chooseCategory(c.id)}>
                   {c.label}
                 </button>
               ))}
@@ -226,13 +239,17 @@ export default function Home() {
           </section>
 
           <div className="store" id="shop">
-            <section>
+            <section ref={gridRef} className="catalog">
               <div className="section-head">
                 <h2>{CATEGORIES.find((c) => c.id === category)?.label}</h2>
-                <span className="muted">{products.length} products</span>
+                <span className="muted">
+                  {products.length > PAGE_SIZE
+                    ? `Showing ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, products.length)} of ${products.length}`
+                    : `${products.length} products`}
+                </span>
               </div>
               <div className="grid">
-                {products.map((p) => {
+                {pageProducts.map((p) => {
                   const ui = PRODUCT_UI[p.id]!;
                   return (
                     <article className="card" key={p.id} data-testid={`product-${p.id}`}>
@@ -258,6 +275,17 @@ export default function Home() {
                   );
                 })}
               </div>
+              {pageCount > 1 && (
+                <nav className="pager" aria-label="Product pages">
+                  <button disabled={page === 1} onClick={() => goToPage(page - 1)} aria-label="Previous page">‹ Prev</button>
+                  {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+                    <button key={n} className={n === page ? "current" : ""} aria-current={n === page ? "page" : undefined} onClick={() => goToPage(n)}>
+                      {n}
+                    </button>
+                  ))}
+                  <button disabled={page === pageCount} onClick={() => goToPage(page + 1)} aria-label="Next page">Next ›</button>
+                </nav>
+              )}
             </section>
 
             <aside className="cart" id="cart" data-testid="cart">

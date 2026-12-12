@@ -40,6 +40,19 @@ export const CATALOG: Product[] = [
   { id: "lamp", name: "Glow Headlamp", price: 35, category: "hiking", emoji: "🔦", description: "400 lumens, USB-C rechargeable." },
   // BUG 3: price missing from the catalog import
   { id: "socks-3", name: "Trail Socks (3-pack)", price: null, category: "hiking", emoji: "🧦", description: "Merino wool blend." },
+  { id: "hammock", name: "Drift Hammock & Tarp", price: 89, category: "camping", emoji: "🌳", description: "Ripstop hammock with rain tarp, 1.2 kg." },
+  { id: "storm-shell", name: "Storm Shell Rain Jacket", price: 139, category: "clothing", emoji: "🧥", description: "Waterproof, breathable, pit zips." },
+  { id: "trail-rain", name: "Women's Trail Rain Jacket", price: 129, category: "clothing", emoji: "🧥", description: "Packs into its own pocket." },
+  { id: "beanie", name: "Ridge Merino Beanie", price: 29, category: "clothing", emoji: "🧢", description: "Hand-knit merino, one size." },
+  { id: "gloves", name: "Summit Insulated Gloves", price: 45, category: "clothing", emoji: "🧤", description: "Touchscreen fingertips, warm to −10°C." },
+  { id: "chair", name: "Basecamp Folding Chair", price: 69, category: "camping", emoji: "🪑", description: "Folds to 40 cm, holds 120 kg." },
+  { id: "lantern", name: "Heritage Camp Lantern", price: 39, category: "camping", emoji: "🏮", description: "Warm dimmable LED, 30-hour battery." },
+  { id: "bottle", name: "Clearwater Glass Bottle 1L", price: 24, category: "hiking", emoji: "🍶", description: "Borosilicate glass, swing-top lid." },
+  { id: "mug", name: "Teepee Enamel Mug", price: 16, category: "camping", emoji: "☕", description: "Classic enamel, 350 ml." },
+  { id: "cup", name: "Ember Steel Camp Cup", price: 19, category: "camping", emoji: "☕", description: "Stainless steel, safe over the fire." },
+  { id: "compass", name: "Baseplate Compass", price: 32, category: "hiking", emoji: "🧭", description: "Declination adjust, glow-in-the-dark." },
+  { id: "atlas", name: "Trail Atlas & Map Pack", price: 27, category: "hiking", emoji: "🗺️", description: "Waterproof maps of 40 classic trails." },
+  { id: "drybag", name: "Riverside 20L Dry Bag", price: 34, category: "camping", emoji: "🎒", description: "Roll-top, fully waterproof." },
 ];
 
 const COUPONS: Record<string, number> = { WINTER10: 0.1, HIKE20: 0.2 };
