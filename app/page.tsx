@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { JudgeGuide } from "./JudgeGuide";
 import { CATALOG, type Cart } from "@/lib/shop";
 import { CATEGORIES, PAGE_SIZE, PRODUCT_UI, SUGGESTIONS } from "@/lib/storefront";
 
@@ -87,6 +88,7 @@ export default function Home() {
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(true);
   const [devView, setDevView] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const [chat, setChat] = useState<ChatItem[]>([
     { kind: "msg", role: "assistant", content: "Hi, I'm Piney 🌲 I can help you find gear, apply coupons and check out. What are you shopping for today?" },
@@ -105,6 +107,16 @@ export default function Home() {
   const products = CATALOG.filter((p) => category === "all" || p.category === category);
   const pageCount = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
   const pageProducts = products.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  function resetSession() {
+    setCart({ items: [] });
+    setSummary(null);
+    setWitnessState(null);
+    setFiled([]);
+    setCoupon("");
+    setInput("");
+    setChat([{ kind: "msg", role: "assistant", content: "Hi, I'm Piney 🌲 I can help you find gear, apply coupons and check out. What are you shopping for today?" }]);
+  }
 
   function chooseCategory(id: string) {
     setCategory(id);
@@ -206,6 +218,7 @@ export default function Home() {
                 </button>
               ))}
             </nav>
+            <button className="guide-btn" onClick={() => setGuideOpen(true)} data-testid="open-guide">🧪 How to test</button>
             <a className="cart-btn" href="#cart" aria-label={`Cart, ${itemCount} items`}>
               {Icon.cart}
               {itemCount > 0 && <span className="count">{itemCount}</span>}
@@ -219,7 +232,8 @@ export default function Home() {
                 Piney uses <a href={SDK_URL} target="_blank" rel="noreferrer">BugWitness</a> to report it to the developers.
                 {REPORTS_URL && (
                   <> <a href={REPORTS_URL} target="_blank" rel="noreferrer">See the reports on GitHub →</a></>
-                )}
+                )}{" "}
+                <button className="linkish" onClick={() => setGuideOpen(true)}>Judges: how to test →</button>
               </div>
               <button className="icon-btn" aria-label="Dismiss" onClick={() => setShowHint(false)}>{Icon.close}</button>
             </div>
@@ -409,6 +423,8 @@ export default function Home() {
       </div>
 
       <a className="ask-fab" href="#chat">💬 Ask Piney</a>
+
+      <JudgeGuide open={guideOpen} onClose={() => setGuideOpen(false)} onResetSession={resetSession} reportsUrl={REPORTS_URL} />
 
       {dialog && (
         <div className="overlay" role="dialog" aria-modal="true" onClick={() => setDialog(null)}>

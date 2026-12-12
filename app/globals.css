@@ -218,3 +218,31 @@ header.top { display: flex; align-items: center; gap: 24px; padding: 14px 0; }
   .btn.small { padding: 7px 12px; }
   .ask-fab { display: flex; position: fixed; right: 16px; bottom: 16px; z-index: 40; align-items: center; gap: 8px; background: var(--brand); color: #fff; text-decoration: none; font-weight: 600; padding: 12px 18px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, .2); }
 }
+
+/* Judge guide (demo only) */
+.guide-btn { border: 1px solid var(--bug); background: var(--bug-bg); color: var(--bug); border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.guide-btn:hover { background: #eadcfb; }
+.linkish { background: none; border: 0; padding: 0; color: var(--bug); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.guide { position: fixed; left: 24px; bottom: 24px; z-index: 60; width: 380px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 40px rgba(24, 35, 29, .22); font-size: 14px; color: var(--ink); }
+.guide-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--line); background: var(--bug-bg); border-radius: var(--radius) var(--radius) 0 0; cursor: grab; user-select: none; touch-action: none; }
+.guide.min .guide-head { border-bottom: 0; border-radius: var(--radius); }
+.guide-head b { flex: 1; color: var(--bug); }
+.guide-head .grip { color: var(--bug); opacity: .6; }
+.guide-body { overflow-y: auto; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+.guide-lead { margin: 0; color: var(--ink-2); line-height: 1.5; }
+.guide-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.guide-steps li { line-height: 1.45; }
+.guide-steps b, .guide-where b { display: block; }
+.guide-steps span { color: var(--ink-2); }
+.guide-steps q { font-weight: 600; color: var(--ink); }
+.guide-where { display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--accent); border-radius: 12px; line-height: 1.45; }
+.guide-note { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.guide-reset { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.guide-confirm { display: flex; flex-direction: column; gap: 8px; }
+.guide-confirm div { display: flex; gap: 8px; }
+.guide-result { margin: 0; font-weight: 600; color: var(--brand); }
+@media (max-width: 640px) {
+  .guide-btn { margin-left: auto; padding: 8px 12px; }
+  .cart-btn { margin-left: 0; }
+  .guide { left: 12px !important; right: 12px !important; top: auto !important; bottom: 12px !important; width: auto; max-height: 70vh; }
+}
