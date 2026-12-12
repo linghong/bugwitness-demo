@@ -137,6 +137,8 @@ export async function runAgent(opts: {
         result = agentView(r); // no URLs or internals reach the model, so none can reach the customer
       } else {
         const impl = (tools as Record<string, (a: unknown) => Promise<unknown>>)[call.function.name];
+        // App state the tool will act on, so reports can name the real trigger (e.g. gift wrap on).
+        session.log("info", `cart before ${call.function.name}`, cart);
         try {
           result = impl ? await impl(args) : { error: `Unknown tool ${call.function.name}` };
           events.push({ type: "tool", tool: call.function.name, ok: !(result && typeof result === "object" && "error" in result) });
