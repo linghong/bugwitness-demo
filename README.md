@@ -18,6 +18,8 @@ A small outdoor-gear shop with an AI shopping assistant and **three bugs planted
 
 Customers never see error messages, tool names or issue links. Piney only learns that the team was notified. To see what BugWitness captured and filed, turn on the **Developer view** switch at the top of the chat. That panel is part of the demo, not the SDK.
 
+About 20 seconds after an issue is filed, a **🧪 Sandbox verification** comment appears. BugWitness replayed the failing action in a throwaway [Sandcovery](https://www.sandcovery.com) sandbox, using the real shop code and the recorded cart, and confirms the bug: *"✅ Reproduced: Total is $273.90 but subtotal $249.00 − discount $24.90 = $224.10"*.
+
 Each issue contains an LLM-written summary, steps to reproduce, expected vs. actual behavior, the redacted tool-call trace, and the chat and the user's own words only if the user agreed. Quiet reports contain technical evidence only.
 
 ## How the app uses BugWitness
@@ -42,6 +44,8 @@ npm run smoke                    # optional UI smoke test (npx playwright instal
 | `GITHUB_TOKEN` | Fine-grained token (see below) |
 | `BUGWITNESS_SECRET` | Signs session evidence: `openssl rand -hex 32` |
 | `NEXT_PUBLIC_REPORTS_URL` | "View reports" link in the header (optional) |
+| `SANDCOVERY_API_KEY` | Replay each new bug in a [Sandcovery](https://www.sandcovery.com) sandbox and comment the result (optional) |
+| `SANDCOVERY_SLUG` | Sandbox size, e.g. `sandcovery/2x4:cheapest` |
 | `SENTRY_DSN` | Also send reports to Sentry (optional; Project Settings → Client Keys) |
 | `SLACK_WEBHOOK_URL` | Also post reports to Slack (optional) |
 

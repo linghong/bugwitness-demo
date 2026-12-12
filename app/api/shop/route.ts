@@ -8,6 +8,8 @@ import { witness } from "@/lib/witness";
  * BugWitness too (caller "app"), so if a click fails and the user later
  * complains to the assistant, the evidence is already in the session trace.
  */
+export const maxDuration = 120;
+
 export async function POST(req: Request) {
   const { action, args = {}, cart, witnessState } = (await req.json()) as {
     action: string;
@@ -41,6 +43,8 @@ export async function POST(req: Request) {
   );
 
   const impl = (actions as Record<string, (a: unknown) => Promise<unknown>>)[action];
+  // App state the action will act on, so reports and sandbox replays have the real trigger.
+  session.log("info", `cart before ${action}`, cart);
   if (!impl) return NextResponse.json({ error: `Unknown action ${action}` }, { status: 400 });
 
   try {

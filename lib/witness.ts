@@ -1,4 +1,6 @@
-import { consoleSink, createBugWitness, githubSink, openAIWriter, sentrySink, webhookSink, type Sink } from "bugwitness";
+import { after } from "next/server";
+import { consoleSink, createBugWitness, githubSink, openAIWriter, sandcoveryVerifier, sentrySink, webhookSink, type Sink } from "bugwitness";
+import { buildRepro } from "./repro";
 
 /**
  * One BugWitness instance per server. Secrets come from environment variables
@@ -26,4 +28,10 @@ export const witness = createBugWitness({
     : undefined,
   secret: process.env.BUGWITNESS_SECRET ?? "dev-only-secret-change-me",
   maxReportsPerSession: 5,
+  // Re-run each new bug in a throwaway Sandcovery sandbox and comment the result on the issue.
+  verifier: process.env.SANDCOVERY_API_KEY
+    ? sandcoveryVerifier({ apiKey: process.env.SANDCOVERY_API_KEY, slug: process.env.SANDCOVERY_SLUG, recipe: buildRepro })
+    : undefined,
+  // Verification takes ~10 s, so it runs after the customer already has Piney's reply.
+  background: (task) => after(task),
 });

@@ -3,6 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
+    "prebuild": "node scripts/embed-shop.mjs",
+    "predev": "node scripts/embed-shop.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -10,7 +12,7 @@
     "smoke": "node scripts/smoke-ui.mjs"
   },
   "dependencies": {
-    "bugwitness": "github:linghong/bugwitness#780b771d908adc51ac8268544d984db3e7276dd6",
+    "bugwitness": "github:linghong/bugwitness#984dcca86a2309bbcc362f493d77d8cb90d20638",
     "next": "15.5.29",
     "react": "19.1.1",
     "react-dom": "19.1.1"

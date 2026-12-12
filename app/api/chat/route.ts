@@ -3,7 +3,7 @@ import { runAgent, type ChatMessage } from "@/lib/agent";
 import type { Cart } from "@/lib/shop";
 import { witness } from "@/lib/witness";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 // Very small in-memory rate limit (per server instance) to keep the public demo from being spammed.
 const hits = new Map<string, { n: number; reset: number }>();
