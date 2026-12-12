@@ -190,7 +190,7 @@ async function openai(body: { messages: OpenAIMessage[]; tools: unknown[] }) {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-    body: JSON.stringify({ model: process.env.OPENAI_MODEL ?? "gpt-4.1-mini", ...body, parallel_tool_calls: false }),
+    body: JSON.stringify({ model: process.env.OPENAI_MODEL ?? "gpt-4.1", ...body, parallel_tool_calls: false }),
   });
   if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 300)}`);
   return (await res.json()) as { choices: Array<{ message: { content: string | null; tool_calls?: ToolCall[] } }> };
