@@ -2,7 +2,7 @@
 
 A small outdoor-gear shop with an AI shopping assistant and **three bugs planted on purpose**. When the assistant notices a bug, it quietly files a real GitHub issue **in this repo** using the [BugWitness SDK](https://github.com/linghong/bugwitness). When *you* complain about one, it asks your permission first.
 
-- **Try it:** _<Vercel URL>_
+- **Try it:** **[bugwitness-demo.vercel.app](https://bugwitness-demo.vercel.app)**
 - **Issues the assistant has filed:** [Issues → label `demo-report`](https://github.com/linghong/bugwitness-demo/issues?q=label%3Ademo-report)
 
 > This is a demo, so the filed issues are public. Personal data is redacted, but in a real app you would send them to a private repo (see below).
