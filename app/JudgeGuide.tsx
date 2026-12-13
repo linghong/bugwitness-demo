@@ -112,8 +112,8 @@ export function JudgeGuide({
             </span>
             <span className="guide-note">Already reported? You&apos;ll get a &ldquo;seen again&rdquo; comment instead of a new issue. That&apos;s the duplicate protection.</span>
             <span className="guide-note">
-              <b>Can&apos;t find your issue?</b> Another tester may have clicked <i>Reset demo</i>, which closes open issues. Click
-              the issue link in Developer view, or check the <b>Closed</b> tab on GitHub.
+              <strong>Can&apos;t find your issue?</strong> Another tester may have clicked <i>Reset demo</i>, which closes open
+              issues. Click the issue link in Developer view, or check the <strong>Closed</strong> tab on GitHub.
             </span>
           </div>
 
