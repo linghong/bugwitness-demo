@@ -231,8 +231,8 @@ export default function Home() {
                 <b>This is a demo store with 3 hidden bugs.</b> Shop as usual or ask Piney for help. When something breaks,
                 Piney uses <a href={SDK_URL} target="_blank" rel="noreferrer">BugWitness</a> to report it to the developers.
                 {REPORTS_URL && (
-                  <> <a href={REPORTS_URL} target="_blank" rel="noreferrer">See the reports on GitHub →</a> ·</>
-                )}{" "}
+                  <> See <a href={REPORTS_URL} target="_blank" rel="noreferrer">the reports on GitHub</a><span className="sep" aria-hidden="true">|</span></>
+                )}
                 <button className="linkish" onClick={() => setGuideOpen(true)}>Judges: how to test</button>
               </div>
               <button className="icon-btn" aria-label="Dismiss" onClick={() => setShowHint(false)}>{Icon.close}</button>

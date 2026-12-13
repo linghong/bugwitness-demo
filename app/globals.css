@@ -59,6 +59,7 @@ header.top { display: flex; align-items: center; gap: 24px; padding: 14px 0; }
 .hint { display: flex; gap: 12px; align-items: flex-start; background: var(--bug-bg); color: #3d2266; border: 1px solid #e4d5f8; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; line-height: 1.5; margin-bottom: 14px; }
 .hint a { color: var(--bug); font-weight: 600; }
 .hint > div { flex: 1; }
+.hint .sep { margin: 0 10px; color: #b9a3d9; font-weight: 400; }
 
 /* ---------- hero ---------- */
 .hero { position: relative; border-radius: 22px; overflow: hidden; min-height: 230px; display: flex; align-items: center; justify-content: flex-end; background: #0e1712; }
