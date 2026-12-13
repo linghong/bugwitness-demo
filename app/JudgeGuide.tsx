@@ -111,6 +111,10 @@ export function JudgeGuide({
               The sandbox verification comment appears on a new issue about 20–60 s later. Refresh the issue page.
             </span>
             <span className="guide-note">Already reported? You&apos;ll get a &ldquo;seen again&rdquo; comment instead of a new issue. That&apos;s the duplicate protection.</span>
+            <span className="guide-note">
+              <b>Can&apos;t find your issue?</b> Another tester may have clicked <i>Reset demo</i>, which closes open issues. Click
+              the issue link in Developer view, or check the <b>Closed</b> tab on GitHub.
+            </span>
           </div>
 
           <div className="guide-reset">
